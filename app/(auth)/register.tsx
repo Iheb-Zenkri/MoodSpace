@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { registerUser } from '@/api' 
 
 export default function Register() {
   const router = useRouter();
@@ -27,27 +28,26 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const validateAndContinue = () => {
-    // Validation disabled for testing - remove `return` to enable
-    // if (!name || !email || !password || !confirmPassword) {
-    //   Alert.alert('Error', 'Please fill in all fields');
-    //   return;
-    // }
-    // if (password !== confirmPassword) {
-    //   Alert.alert('Error', 'Passwords do not match');
-    //   return;
-    // }
-    // if (password.length < 6) {
-    //   Alert.alert('Error', 'Password must be at least 6 characters');
-    //   return;
-    // }
+const validateAndContinue = () => { 
+  if (!name || !email || !password || !confirmPassword) {
+    Alert.alert('Error', 'Please fill in all fields');
+    return;
+  }
+  if (password !== confirmPassword) {
+    Alert.alert('Error', 'Passwords do not match');
+    return;
+  }
+  if (password.length < 6) {
+    Alert.alert('Error', 'Password must be at least 6 characters');
+    return;
+  }
 
-    // Navigate to step 2 with user data
-    router.push({
-      pathname: '/(auth)/register-details',
-      params: { name, email, password },
-    });
-  };
+  // Just navigate to step 2, don't create user yet
+  router.push({
+    pathname: '/(auth)/register-details',
+    params: { name, email, password },
+  });
+};
 
   return (
     <LinearGradient colors={['#FFE1B2', '#FFEED7', '#FFF9EF']} style={styles.container}>

@@ -23,7 +23,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import {CountryPicker} from "react-native-country-codes-picker";
-
+import { registerUser } from '@/api';
 
 // Custom months and days for picker
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -63,28 +63,75 @@ export default function RegisterDetails() {
   const hideModal = (setter: (v: boolean) => void) => {
     Animated.timing(modalAnim, { toValue: 0, useNativeDriver: true, duration: 200 }).start(() => setter(false));
   };
+ 
 
-  const handleSignUp = async () => {
-    setIsLoading(true);
-    try {
-      const userData = {
-        name: params.name,
-        email: params.email,
-        password: params.password,
-        phone,
-        birthDate: birthDate?.toISOString(),
-        profileImage,
-      };
-      console.log('Sign Up:', userData);
-      Alert.alert('Success', 'Account created successfully!', [
-        { text: 'OK', onPress: () => router.replace('/(tabs)') }
-      ]);
-    } catch (error) {
-      Alert.alert('Error', 'Failed to create account');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+const handleSignUp = async () => {
+  setIsLoading(true);
+  try {
+    // Prepare all data
+    const fullPhone = phone ? countryCode.code + phone : null;
+    const birthdateISO = birthDate ? birthDate.toISOString() : null;
+    
+    // Create user with ALL details (step 1 + step 2 data)
+    const result = await registerUser(
+      params.name,           // From step 1
+      params.email,          // From step 1
+      params.password,       // From step 1
+      fullPhone,            // From step 2
+      birthdateISO,          // From step 2
+      profileImage           // From step 2
+    );
+    
+    console.log('Registration successful:', result);
+    
+    Alert.alert(
+      'Success', 
+      'Account created successfully!',
+      [
+        {
+          text: 'OK',
+          onPress: () => router.replace('/(auth)/login-credentials')
+        }
+      ]
+    );
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Failed to create account';
+    Alert.alert('Error', errorMessage);
+  } finally {
+    setIsLoading(false);
+  }
+};
+/*
+ const handleSignUp = async () => {
+  setIsLoading(true);
+  try {
+    // Create the user with all collected data
+    const result = await registerUser(params.name, params.email, params.password);
+    
+    console.log('Registration successful:', result);
+    console.log('Additional details:', {
+      phone: countryCode.code + phone,
+      birthDate: birthDate?.toISOString(),
+      profileImage,
+    });
+    
+    Alert.alert(
+      'Success', 
+      'Account created successfully!',
+      [
+        {
+          text: 'OK',
+          onPress: () => router.replace('/(auth)/login-credentials')
+        }
+      ]
+    );
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Failed to create account';
+    Alert.alert('Error', errorMessage);
+  } finally {
+    setIsLoading(false);
+  }
+};*/
 
   const pickImage = async (source: 'camera' | 'gallery') => {
     hideModal(setShowImagePicker);
